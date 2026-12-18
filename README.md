@@ -198,10 +198,29 @@ python -m src.agent --eval
 │   └── token_benchmark_report.md   # MCP vs GUI token karşılaştırması
 ├── logs/                           # Araç çağrı kayıtları
 │   └── agent_calls.jsonl           # JSONL formatında ajan çağrı logları
-└── demo/                           # 60 saniyelik demo rehberi
-    ├── demo_script.md              # Adım adım demo senaryosu
-    └── run_demo.bat                # Otomatik demo koşucusu
+├── requirements.txt                # Web demo ve servis bağımlılıkları
+├── render.yaml                     # Render.com tek tıkla deploy yapılandırması
+└── demo/                           # Demo rehberi ve etkileşimli Web UI
+    ├── app.py                      # FastAPI web demo sunucusu
+    ├── static/index.html           # Güç analizi, AI ajan & Oracle arayüzü
+    ├── run_web_demo.bat            # Web demo başlatıcı (http://127.0.0.1:8000)
+    ├── demo_script.md              # Adım adım 60 sn demo senaryosu
+    └── run_demo.bat                # Otomatik CLI demo koşucusu
 ```
+
+---
+
+## 🌐 Etkileşimli Web Demo Uygulaması
+
+Projenin tüm katmanlarını (5 ANOVA analiz modu + $H_0/H_1$ F-dağılımı grafiği, Türkçe Klinik AI Ajanı ve 35 vektörlük G\*Power Oracle doğrulaması) tarayıcı üzerinden deneyimlemek için:
+
+```bash
+pip install -r requirements.txt
+python -m demo.app
+```
+
+Ardından tarayıcınızda **http://127.0.0.1:8000** adresini açabilirsiniz (Windows için tek tıkla: `demo\run_web_demo.bat`).  
+Bulutta kalıcı yayınlamak için repodaki `render.yaml` ile Render.com üzerinde doğrudan **Blueprint / Web Service** oluşturabilirsiniz.
 
 ---
 

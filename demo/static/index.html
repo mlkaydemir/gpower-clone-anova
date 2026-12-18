@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>gpower-clone · Tek Yönlü ANOVA Güç Analizi & Klinik AI Ajanı</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 24px;
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0b1120;
+      border-color: var(--accent);
+    }
+    main {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 24px 48px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .form-group { margin-bottom: 14px; }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    select, input, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.92rem;
+      outline: none;
+      font-family: inherit;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--accent);
+      color: #0b1120;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-full { width: 100%; }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+    .btn-sm:hover { border-color: var(--accent); color: var(--accent); opacity: 1; }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi .k-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .k-val { font-size: 1.35rem; font-weight: 700; color: var(--accent); margin-top: 2px; }
+    .alert {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      border: 1px solid;
+    }
+    .alert-error {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    .alert-success {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(34, 197, 94, 0.4);
+      color: #86efac;
+    }
+    .chart-wrap {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+      justify-content: center;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+    pre {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.82rem;
+      overflow-x: auto;
+      color: #cbd5e1;
+    }
+    .chat-answer {
+      background: var(--surface-2);
+      border-left: 3px solid var(--success);
+      border-radius: 8px;
+      padding: 14px 16px;
+      white-space: pre-line;
+      font-size: 0.94rem;
+      margin-bottom: 14px;
+    }
+    .token-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; background: var(--surface-2); }
+    .pill-ok {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--success);
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+    .pill-err {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>
+          gpower-clone
+          <span class="badge">K3 · anova-oneway</span>
+          <span class="badge">G*Power 3.1.9.7 Uyumlu</span>
+        </h1>
+        <p>Tek Yönlü ANOVA Güç Analizi Motoru, MCP Sunucusu ve Klinik AI Ajanı Demosu</p>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('calc', this)">1. Güç Analizi</button>
+        <button class="tab-btn" onclick="switchTab('agent', this)">2. Klinik AI Ajanı</button>
+        <button class="tab-btn" onclick="switchTab('oracle', this)">3. Oracle Doğrulama</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: CALCULATOR -->
+    <section id="tab-calc" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Parametreler</h2>
+          <div class="presets">
+            <button class="btn btn-sm" onclick="applyPreset('readme')">Örnek: A-Priori (N=305)</button>
+            <button class="btn btn-sm" onclick="applyPreset('posthoc')">Örnek: Post-Hoc</button>
+            <button class="btn btn-sm" onclick="applyPreset('compromise')">Örnek: Compromise</button>
+            <button class="btn btn-sm" onclick="applyPreset('error')">Hata Testi (INCONSISTENT)</button>
+          </div>
+
+          <div class="form-group">
+            <label for="modeSelect">Analiz Modu</label>
+            <select id="modeSelect" onchange="renderModeInputs()">
+              <option value="a-priori">a-priori (Örneklem Büyüklüğü N)</option>
+              <option value="post-hoc">post-hoc (Ulaşılan Güç 1-β)</option>
+              <option value="compromise">compromise (Örtük α ve β)</option>
+              <option value="criterion">criterion (Gerekli α Düzeyi)</option>
+              <option value="sensitivity">sensitivity (Min. Etki Büyüklüğü f)</option>
+            </select>
+          </div>
+
+          <div id="dynamicInputs"></div>
+
+          <button class="btn btn-full" onclick="runCalculate()">Hesapla</button>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>Hesaplama Sonucu & F-Dağılımı</span>
+            <span id="calcStatus" class="badge">Hazır</span>
+          </h2>
+          <div id="calcError" class="alert alert-error" style="display:none;"></div>
+          <div id="kpiGrid" class="kpi-grid"></div>
+
+          <div class="chart-wrap">
+            <svg id="fChart" viewBox="0 0 680 250" width="100%" height="240"></svg>
+            <div class="chart-legend">
+              <span><i class="legend-dot" style="background:#38bdf8;"></i>H₀ Merkezi F</span>
+              <span><i class="legend-dot" style="background:#22c55e;"></i>H₁ Merkezi Olmayan F</span>
+              <span><i class="legend-dot" style="background:#f59e0b;"></i>Kritik F Eşiği</span>
+              <span><i class="legend-dot" style="background:rgba(239,68,68,0.5);"></i>α (Tip I Hata)</span>
+              <span><i class="legend-dot" style="background:rgba(34,197,94,0.35);"></i>Güç (1 − β)</span>
+            </div>
+          </div>
+
+          <label>Ham JSON Çıktısı (CONTRACT.md v1.0.0)</label>
+          <pre id="calcJson">{}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CLINICAL AI AGENT -->
+    <section id="tab-agent" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Hekim Sorusu (Türkçe)</h2>
+          <div class="form-group">
+            <label for="agentQuestion">Klinik Çalışma Tasarımı Sorusu</label>
+            <textarea id="agentQuestion" rows="5" placeholder="Örn: Hipertansiyon hastalarında 3 tedavi kolu için f=0.25, alfa=0.05 ve %80 güçle kaç hasta gerekir?"></textarea>
+          </div>
+          <button class="btn btn-full" onclick="runAgent()">Ajanı Çalıştır (MCP Çağrısı)</button>
+
+          <div style="margin-top:16px;">
+            <label>Hazır Klinik Değerlendirme Soruları (eval/)</label>
+            <div id="agentExamples" class="presets" style="margin-top:6px;"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Klinik Ajan Yanıtı & MCP Telemetrisi</h2>
+          <div id="agentError" class="alert alert-error" style="display:none;"></div>
+          <div id="agentAnswer" class="chat-answer">Bir soru seçin veya yazıp "Ajanı Çalıştır" butonuna tıklayın.</div>
+
+          <div class="kpi-grid" id="agentTokens"></div>
+
+          <label>MCP Araç Çağrısı (`power_analysis`)</label>
+          <pre id="agentToolCall">{}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ORACLE -->
+    <section id="tab-oracle" class="panel">
+      <div class="card">
+        <h2>
+          <span>G*Power 3.1.9.7 Oracle Doğrulama (35 Referans Vektörü)</span>
+          <button class="btn btn-sm" onclick="runOracle()">Vektörleri Yeniden Doğrula</button>
+        </h2>
+        <div id="oracleSummary" class="alert alert-success" style="display:none;"></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Mod</th>
+                <th>Girdi Parametreleri</th>
+                <th>Beklenen (G*Power)</th>
+                <th>Hesaplanan (gpower-clone)</th>
+                <th>Durum</th>
+              </tr>
+            </thead>
+            <tbody id="oracleTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const MODE_FIELDS = {
+      "a-priori": [
+        { key: "f", label: "Etki Büyüklüğü (Cohen's f)", val: 0.25, step: "0.01" },
+        { key: "alpha", label: "Anlamlılık Düzeyi (α)", val: 0.05, step: "0.01" },
+        { key: "power", label: "Hedef Güç (1 − β)", val: 0.95, step: "0.01" },
+        { key: "groups", label: "Grup Sayısı (k ≥ 2)", val: 5, step: "1" }
+      ],
+      "post-hoc": [
+        { key: "f", label: "Etki Büyüklüğü (Cohen's f)", val: 0.25, step: "0.01" },
+        { key: "alpha", label: "Anlamlılık Düzeyi (α)", val: 0.05, step: "0.01" },
+        { key: "n_total", label: "Toplam Örneklem (N)", val: 60, step: "1" },
+        { key: "groups", label: "Grup Sayısı (k ≥ 2)", val: 3, step: "1" }
+      ],
+      "compromise": [
+        { key: "f", label: "Etki Büyüklüğü (Cohen's f)", val: 0.25, step: "0.01" },
+        { key: "beta_alpha_ratio", label: "β / α Oranı (q)", val: 1.0, step: "0.1" },
+        { key: "n_total", label: "Toplam Örneklem (N)", val: 120, step: "1" },
+        { key: "groups", label: "Grup Sayısı (k ≥ 2)", val: 3, step: "1" }
+      ],
+      "criterion": [
+        { key: "f", label: "Etki Büyüklüğü (Cohen's f)", val: 0.25, step: "0.01" },
+        { key: "power", label: "Hedef Güç (1 − β)", val: 0.90, step: "0.01" },
+        { key: "n_total", label: "Toplam Örneklem (N)", val: 150, step: "1" },
+        { key: "groups", label: "Grup Sayısı (k ≥ 2)", val: 3, step: "1" }
+      ],
+      "sensitivity": [
+        { key: "alpha", label: "Anlamlılık Düzeyi (α)", val: 0.05, step: "0.01" },
+        { key: "power", label: "Hedef Güç (1 − β)", val: 0.80, step: "0.01" },
+        { key: "n_total", label: "Toplam Örneklem (N)", val: 159, step: "1" },
+        { key: "groups", label: "Grup Sayısı (k ≥ 2)", val: 3, step: "1" }
+      ]
+    };
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+      if (name === "oracle" && !window._oracleLoaded) {
+        runOracle();
+      }
+    }
+
+    function renderModeInputs(customVals = null) {
+      const mode = document.getElementById("modeSelect").value;
+      const container = document.getElementById("dynamicInputs");
+      const fields = MODE_FIELDS[mode];
+      container.innerHTML = fields.map(f => {
+        const v = customVals && customVals[f.key] !== undefined ? customVals[f.key] : f.val;
+        return `
+          <div class="form-group">
+            <label for="inp_${f.key}">${f.label}</label>
+            <input type="number" id="inp_${f.key}" step="${f.step}" value="${v}" />
+          </div>
+        `;
+      }).join("");
+    }
+
+    function applyPreset(name) {
+      const sel = document.getElementById("modeSelect");
+      if (name === "readme") {
+        sel.value = "a-priori";
+        renderModeInputs({ f: 0.25, alpha: 0.05, power: 0.95, groups: 5 });
+      } else if (name === "posthoc") {
+        sel.value = "post-hoc";
+        renderModeInputs({ f: 0.25, alpha: 0.05, n_total: 60, groups: 3 });
+      } else if (name === "compromise") {
+        sel.value = "compromise";
+        renderModeInputs({ f: 0.25, beta_alpha_ratio: 1.0, n_total: 120, groups: 3 });
+      } else if (name === "error") {
+        sel.value = "a-priori";
+        renderModeInputs({ f: 0.25, alpha: 0.05, power: 0.03, groups: 5 });
+      }
+      runCalculate();
+    }
+
+    async function runCalculate() {
+      const mode = document.getElementById("modeSelect").value;
+      const params = {};
+      for (const f of MODE_FIELDS[mode]) {
+        const raw = document.getElementById("inp_" + f.key).value;
+        params[f.key] = Number(raw);
+      }
+
+      const errEl = document.getElementById("calcError");
+      const statusEl = document.getElementById("calcStatus");
+      errEl.style.display = "none";
+
+      const res = await fetch("/api/calculate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode, params })
+      });
+      const data = await res.json();
+
+      if (!data.ok) {
+        statusEl.textContent = data.code || "HATA";
+        errEl.textContent = `Hata (${data.code}): ${data.error}`;
+        errEl.style.display = "block";
+        document.getElementById("kpiGrid").innerHTML = "";
+        document.getElementById("calcJson").textContent = JSON.stringify(data, null, 2);
+        return;
+      }
+
+      statusEl.textContent = "Başarılı";
+      const r = data.result;
+      document.getElementById("calcJson").textContent = JSON.stringify(r, null, 2);
+
+      const kpis = [
+        r.n_total !== undefined ? ["Toplam N", r.n_total] : null,
+        r.actual_power !== undefined ? ["Gerçek Güç", (r.actual_power * 100).toFixed(2) + "%"] : null,
+        r.power !== undefined ? ["Güç (1 − β)", (r.power * 100).toFixed(2) + "%"] : null,
+        r.alpha !== undefined ? ["Alfa (α)", r.alpha.toFixed(4)] : null,
+        r.f !== undefined ? ["Min. Etki (f)", r.f.toFixed(4)] : null,
+        ["Kritik F", r.critical_f.toFixed(4)],
+        ["df1 / df2", `${r.df1} / ${r.df2}`],
+        ["NCP (λ)", r.ncp.toFixed(3)]
+      ].filter(Boolean);
+
+      document.getElementById("kpiGrid").innerHTML = kpis.map(([k, v]) => `
+        <div class="kpi">
+          <div class="k-label">${k}</div>
+          <div class="k-val">${v}</div>
+        </div>
+      `).join("");
+
+      drawFChart(data.curve);
+    }
+
+    function drawFChart(curve) {
+      const svg = document.getElementById("fChart");
+      const W = 680, H = 250, padL = 42, padR = 16, padT = 16, padB = 30;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const xs = curve.x;
+      const h0 = curve.h0;
+      const h1 = curve.h1;
+      const maxY = Math.max(...h0, ...h1, 0.05) * 1.1;
+      const maxX = curve.x_max;
+
+      const sx = x => padL + (x / maxX) * plotW;
+      const sy = y => padT + plotH - (y / maxY) * plotH;
+
+      const makePath = ys => ys.map((y, i) => `${i === 0 ? "M" : "L"}${sx(xs[i]).toFixed(1)},${sy(y).toFixed(1)}`).join(" ");
+
+      const makeTailArea = (ys, crit) => {
+        const pts = [];
+        for (let i = 0; i < xs.length; i++) {
+          if (xs[i] >= crit) pts.push([sx(xs[i]), sy(ys[i])]);
+        }
+        if (pts.length < 2) return "";
+        const base = sy(0);
+        return `M${pts[0][0].toFixed(1)},${base.toFixed(1)} ` +
+               pts.map(p => `L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ") +
+               ` L${pts[pts.length - 1][0].toFixed(1)},${base.toFixed(1)} Z`;
+      };
+
+      const critX = sx(curve.critical_f);
+      const baseLineY = sy(0);
+
+      svg.innerHTML = `
+        <line x1="${padL}" y1="${baseLineY}" x2="${W - padR}" y2="${baseLineY}" stroke="#475569" stroke-width="1"/>
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${baseLineY}" stroke="#475569" stroke-width="1"/>
+        <path d="${makeTailArea(h1, curve.critical_f)}" fill="rgba(34, 197, 94, 0.25)"/>
+        <path d="${makeTailArea(h0, curve.critical_f)}" fill="rgba(239, 68, 68, 0.45)"/>
+        <path d="${makePath(h0)}" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+        <path d="${makePath(h1)}" fill="none" stroke="#22c55e" stroke-width="2.2"/>
+        <line x1="${critX}" y1="${padT}" x2="${critX}" y2="${baseLineY}" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,4"/>
+        <text x="${Math.min(critX + 6, W - 110)}" y="${padT + 14}" fill="#f59e0b" font-size="11" font-weight="bold">Kritik F = ${curve.critical_f.toFixed(3)}</text>
+        <text x="${padL}" y="${H - 8}" fill="#94a3b8" font-size="11">0</text>
+        <text x="${W - padR - 28}" y="${H - 8}" fill="#94a3b8" font-size="11">${maxX.toFixed(1)}</text>
+      `;
+    }
+
+    async function loadExamples() {
+      const res = await fetch("/api/examples");
+      const data = await res.json();
+      const box = document.getElementById("agentExamples");
+      box.innerHTML = (data.questions || []).map(q => `
+        <button class="btn btn-sm" onclick='selectExample(${JSON.stringify(q.clinical_question)})'>
+          ${q.id} · ${q.expected_mode}
+        </button>
+      `).join("");
+    }
+
+    function selectExample(text) {
+      document.getElementById("agentQuestion").value = text;
+      runAgent();
+    }
+
+    async function runAgent() {
+      const question = document.getElementById("agentQuestion").value.trim();
+      const errEl = document.getElementById("agentError");
+      errEl.style.display = "none";
+
+      const res = await fetch("/api/agent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question })
+      });
+      const data = await res.json();
+
+      if (!data.success) {
+        errEl.textContent = data.message || "Soru anlaşılamadı.";
+        errEl.style.display = "block";
+        document.getElementById("agentAnswer").textContent = "Yanıt üretilemedi.";
+        document.getElementById("agentToolCall").textContent = JSON.stringify(data, null, 2);
+        return;
+      }
+
+      document.getElementById("agentAnswer").textContent = data.explanation;
+      document.getElementById("agentToolCall").textContent = JSON.stringify({
+        tool: "power_analysis",
+        input: data.tool_input,
+        output: data.tool_output
+      }, null, 2);
+
+      const totalTokens = (data.tokens_in || 0) + (data.tokens_out || 0);
+      document.getElementById("agentTokens").innerHTML = `
+        <div class="kpi"><div class="k-label">MCP Token (Bu Çağrı)</div><div class="k-val">${totalTokens}</div></div>
+        <div class="kpi"><div class="k-label">GUI Vision Eşdeğeri</div><div class="k-val" style="color:#f59e0b;">~2,020</div></div>
+      `;
+    }
+
+    async function runOracle() {
+      const res = await fetch("/api/oracle");
+      const data = await res.json();
+      window._oracleLoaded = true;
+
+      const sum = document.getElementById("oracleSummary");
+      sum.style.display = "block";
+      sum.textContent = `Toplam ${data.total} G*Power 3.1.9.7 vektöründen ${data.matched} tanesi birebir eşleşti (%${data.match_rate} GATE N-Match).`;
+
+      const tbody = document.getElementById("oracleTableBody");
+      tbody.innerHTML = data.rows.map(r => `
+        <tr>
+          <td><strong>${r.id}</strong></td>
+          <td>${r.mode}</td>
+          <td><code>${JSON.stringify(r.input)}</code></td>
+          <td><code>${JSON.stringify(r.expected)}</code></td>
+          <td><code>${JSON.stringify(r.actual)}</code></td>
+          <td>${r.match ? '<span class="pill-ok">EŞLEŞTİ</span>' : '<span class="pill-err">FARKLI</span>'}</td>
+        </tr>
+      `).join("");
+    }
+
+    // Init
+    renderModeInputs();
+    runCalculate();
+    loadExamples();
+  </script>
+</body>
+</html>
