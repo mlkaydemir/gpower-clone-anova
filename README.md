@@ -1,10 +1,10 @@
 # `gpower-clone` — Tek Yönlü ANOVA Güç Analizi ve AI Ajan Adaptörü
 
 [![Python](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Contract](https://img.shields.io/badge/CONTRACT-v1.0.0-orange.svg)](CONTRACT.md)
-[![Tests](https://img.shields.io/badge/tests-15%20passed-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-21%20passed-brightgreen.svg)](tests/)
 [![Gate](https://img.shields.io/badge/GATE%20N--Match-100%25-success.svg)](tests/differential_report.md)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-46E3B7.svg)](https://gpower-clone-anova-demo.onrender.com)
 
 > **YZM301 · Teardown Sprint (G\*Power'ı Sök, Kanıtla, Yeniden Yaz, Ajan Çağına Taşı)**  
 > **Test Ailesi:** K3 — F testi, tek yönlü ANOVA (üç tedavi kolu / `anova-oneway`)  
@@ -126,7 +126,7 @@ python -m src.mcp_server
     "gpower-clone": {
       "command": "python",
       "args": ["-m", "src.mcp_server"],
-      "cwd": "c:/Users/SÜREYYA/Desktop/yzmtest"
+      "cwd": "/path/to/gpower-clone-anova"
     }
   }
 }
@@ -212,15 +212,16 @@ python -m src.agent --eval
 
 ## 🌐 Etkileşimli Web Demo Uygulaması
 
-Projenin tüm katmanlarını (5 ANOVA analiz modu + $H_0/H_1$ F-dağılımı grafiği, Türkçe Klinik AI Ajanı ve 35 vektörlük G\*Power Oracle doğrulaması) tarayıcı üzerinden deneyimlemek için:
+- **Canlı Demo (Render):** https://gpower-clone-anova-demo.onrender.com
+
+Projenin tüm katmanlarını (5 ANOVA analiz modu + $H_0/H_1$ F-dağılımı grafiği, Türkçe Klinik AI Ajanı ve 35 vektörlük G\*Power Oracle doğrulaması) tarayıcı üzerinden yerel olarak çalıştırmak için:
 
 ```bash
 pip install -r requirements.txt
 python -m demo.app
 ```
 
-Ardından tarayıcınızda **http://127.0.0.1:8000** adresini açabilirsiniz (Windows için tek tıkla: `demo\run_web_demo.bat`).  
-Bulutta kalıcı yayınlamak için repodaki `render.yaml` ile Render.com üzerinde doğrudan **Blueprint / Web Service** oluşturabilirsiniz.
+Ardından tarayıcınızda **http://127.0.0.1:8000** adresini açabilirsiniz (Windows için tek tıkla: `demo\run_web_demo.bat`).
 
 ---
 
